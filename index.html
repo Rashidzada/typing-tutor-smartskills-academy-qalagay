@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TypeEasy - Learn Touch Typing in 10 Days</title>
+<style>
+  :root{
+    --bg:#0f1220;
+    --panel:#1b1f33;
+    --panel2:#242a45;
+    --accent:#5ad1ff;
+    --accent2:#7dffb3;
+    --text:#eef0ff;
+    --muted:#9aa3c7;
+    --error:#ff6b81;
+    --key:#2c3158;
+    --key-active:#5ad1ff;
+    --key-text:#eef0ff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{min-height:100%; overflow-x:hidden;}
+  body{
+    margin:0; font-family:'Segoe UI',Roboto,Arial,sans-serif;
+    background:linear-gradient(160deg,#0f1220,#171b30);
+    color:var(--text); min-height:100vh; padding:clamp(8px,2vw,18px);
+    overflow-x:hidden;
+  }
+  .wrap{width:min(100%,1040px); margin:0 auto;}
+  .author-bar{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;
+    background:var(--panel); border-radius:12px; padding:8px 14px; margin-top:4px;
+    font-size:.8rem; border:1px solid #2c3158;
+  }
+  .author-name{min-width:0;}
+  .author-name{color:var(--muted);}
+  .author-name b{color:var(--text);}
+  .wa-link{
+    display:inline-flex; align-items:center; gap:6px;
+    background:#25D366; color:#0f1220; font-weight:bold;
+    padding:6px 12px; border-radius:20px; text-decoration:none; font-size:.8rem;
+    transition:.15s;
+  }
+  .wa-link:hover{filter:brightness(1.1);}
+
+  header{text-align:center; padding:clamp(8px,2vw,14px) 0 4px;}
+  header h1{margin:0; font-size:clamp(1.35rem,4vw,1.9rem); letter-spacing:0;}
+  header p{margin:4px 0 0; color:var(--muted); font-size:.85rem;}
+
+  .daybar{
+    display:flex; gap:6px; overflow-x:auto; padding:10px 2px; margin-bottom:6px;
+    scrollbar-width:thin;
+    -webkit-overflow-scrolling:touch;
+  }
+  .day-btn{
+    flex:0 0 auto; padding:8px 12px; border-radius:10px; border:1px solid #333a5e;
+    background:var(--panel); color:var(--muted); cursor:pointer; font-size:.8rem;
+    white-space:nowrap; transition:.15s;
+  }
+  .day-btn.active{background:var(--accent); color:#0f1220; font-weight:bold; border-color:var(--accent);}
+  .day-btn.done::after{content:" done"; color:var(--accent2);}
+
+  .panel{
+    background:var(--panel); border-radius:8px; padding:clamp(10px,2vw,16px); margin-bottom:12px;
+    box-shadow:0 4px 20px rgba(0,0,0,.25);
+  }
+  .lesson-title{font-size:1.05rem; margin:0 0 4px;}
+  .lesson-desc{color:var(--muted); font-size:.85rem; margin:0 0 10px;}
+
+  .stats{
+    display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-bottom:10px; font-size:.85rem;
+  }
+  .stat{background:var(--panel2); padding:7px 8px; border-radius:8px; min-width:0; text-align:center;}
+  .stat b{display:block; font-size:1.15rem; color:var(--accent);}
+
+  .text-display{
+    font-size:clamp(1.05rem,3.8vw,1.4rem); line-height:1.8; letter-spacing:0; font-family:'Consolas','Courier New',monospace;
+    background:var(--panel2); border-radius:8px; padding:clamp(12px,2.5vw,16px); min-height:90px;
+    overflow-wrap:anywhere; word-break:normal; user-select:none;
+  }
+  .text-display .char{position:relative; padding:1px 0;}
+  .char.correct{color:var(--accent2);}
+  .char.incorrect{color:var(--error); text-decoration:underline wavy var(--error);}
+  .char.current{background:var(--accent); color:#0f1220; border-radius:3px;}
+  .char.pending{color:var(--muted);}
+
+  .hidden-input{
+    position:absolute; opacity:0; height:1px; width:1px; pointer-events:none;
+  }
+  .controls{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px;}
+  button.action{
+    background:var(--accent); color:#0f1220; border:none; border-radius:8px;
+    padding:10px 12px; font-weight:bold; cursor:pointer; font-size:.9rem;
+    min-height:42px;
+  }
+  button.action.secondary{background:var(--panel2); color:var(--text); border:1px solid #333a5e;}
+  button.action:active{transform:scale(.97);}
+
+  .msg{margin-top:8px; font-size:.9rem; min-height:1.2em;}
+  .msg.success{color:var(--accent2);}
+  .msg.info{color:var(--muted);}
+
+  /* Keyboard */
+  .keyboard{display:flex; flex-direction:column; gap:6px; align-items:center; margin-top:4px; width:100%; overflow:hidden;}
+  .kb-row{display:flex; gap:6px; justify-content:center; width:100%;}
+  .key{
+    background:var(--key); color:var(--key-text); border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:.78rem; height:38px; flex:1; min-width:0;
+    border:1px solid #353c66; transition:.1s;
+  }
+  .key.wide{flex:1.6;}
+  .key.wider{flex:2.2;}
+  .key.widest{flex:6;}
+  .key.home{box-shadow:inset 0 0 0 2px rgba(125,255,179,.4);}
+  .key.target{background:var(--accent); color:#0f1220; font-weight:bold; box-shadow:0 0 10px var(--accent);}
+  .key.left{ }
+  .key.right{ }
+  .finger-left .key.left.target, .finger-right .key.right.target{}
+
+  /* finger hint colors */
+  .key.f-pinky{}
+  .key.f-ring{}
+  .key.f-middle{}
+  .key.f-index{}
+
+  .hint{font-size:.78rem; color:var(--muted); text-align:center; margin-top:6px; min-height:1.4em;}
+
+  footer{text-align:center; color:var(--muted); font-size:.75rem; padding:14px 0;}
+
+  @media (max-width:720px){
+    .stats{grid-template-columns:repeat(3,minmax(0,1fr));}
+  }
+  @media (max-width:600px){
+    body{padding:8px;}
+    .author-bar{font-size:.72rem; padding:8px 10px; align-items:flex-start;}
+    .wa-link{font-size:.72rem; padding:6px 10px; width:100%; justify-content:center;}
+    .text-display{line-height:1.75;}
+    .keyboard{gap:4px;}
+    .kb-row{gap:3px;}
+    .key{font-size:.62rem; height:clamp(28px,8vw,34px); border-radius:6px;}
+    .stat{padding:5px 6px;}
+    .stat b{font-size:1rem;}
+    .controls{grid-template-columns:1fr;}
+    button.action{width:100%;}
+  }
+  @media (max-width:380px){
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .day-btn{padding:7px 10px;}
+    .key{font-size:.56rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="author-bar">
+    <span class="author-name">Created by <b>Rashid Zada</b> - Software Engineer</span>
+    <a class="wa-link" href="https://wa.me/923470983567?text=Assalamu%20Alaikum%2C%20can%20you%20help%20create%20my%20software%3F" target="_blank" rel="noopener">
+      <svg viewBox="0 0 32 32" width="18" height="18" fill="currentColor" aria-hidden="true">
+        <path d="M16.04 3C9.4 3 4 8.4 4 15.04c0 2.36.66 4.56 1.8 6.46L4 29l7.7-1.74a12 12 0 0 0 4.34.8c6.64 0 12.04-5.4 12.04-12.04S22.68 3 16.04 3zm0 21.8c-1.5 0-2.97-.4-4.24-1.14l-.3-.18-4.56 1.03 1.06-4.44-.2-.32a9.7 9.7 0 0 1-1.5-5.13c0-5.4 4.4-9.8 9.8-9.8 5.4 0 9.8 4.4 9.8 9.8s-4.4 9.78-9.86 9.78zm5.4-7.34c-.3-.15-1.74-.86-2-.96-.27-.1-.47-.15-.66.15-.2.3-.76.96-.93 1.16-.17.2-.34.22-.63.07-1.7-.85-2.82-1.52-3.95-3.44-.3-.51.3-.47.85-1.57.1-.2.05-.37-.05-.52-.1-.15-.66-1.6-.9-2.18-.24-.57-.49-.5-.66-.5-.17 0-.37-.02-.57-.02-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.1 3.2 5.1 4.36 2.4.95 2.9.77 3.42.72.52-.05 1.66-.68 1.9-1.34.23-.66.23-1.22.16-1.34-.07-.12-.27-.2-.56-.35z"/>
+      </svg>
+      WhatsApp: 0347-0983567
+    </a>
+  </div>
+
+  <header>
+    <h1>TypeEasy</h1>
+    <p>Learn QWERTY touch typing in 10 easy days - Home Row first, real practice</p>
+  </header>
+
+  <div class="daybar" id="dayBar"></div>
+
+  <div class="panel">
+    <h2 class="lesson-title" id="lessonTitle">Loading...</h2>
+    <p class="lesson-desc" id="lessonDesc"></p>
+
+    <div class="stats">
+      <div class="stat">WPM<b id="statWpm">0</b></div>
+      <div class="stat">Accuracy<b id="statAcc">100%</b></div>
+      <div class="stat">Progress<b id="statProg">0/0</b></div>
+      <div class="stat">Errors<b id="statErr">0</b></div>
+      <div class="stat">Repeat<b id="statRep">1/5</b></div>
+    </div>
+
+    <div class="text-display" id="textDisplay" tabindex="0"></div>
+    <input id="hiddenInput" class="hidden-input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+
+    <div class="controls">
+      <button class="action" id="restartBtn">Restart Drill</button>
+      <button class="action secondary" id="nextBtn">Next Drill</button>
+      <button class="action secondary" id="prevBtn">Prev Drill</button>
+    </div>
+    <div class="msg info" id="msgBox">Tap the box above and start typing. Keep your eyes on the screen, not your fingers!</div>
+  </div>
+
+  <div class="panel">
+    <div class="keyboard" id="keyboard"></div>
+    <div class="hint" id="fingerHint">Place fingers on the home row: A S D F (left) and J K L ; (right). Thumbs rest on the spacebar.</div>
+  </div>
+
+  <footer>Practice ~15-20 minutes a day for 10 days. Progress is saved automatically on this device.</footer>
+</div>
+
+<script>
+/* =========================================================
+   LESSON DATA
+   Each day = { title, desc, hint, drills: [strings...] }
+   Drills build up gradually using only keys taught so far.
+========================================================= */
+const DAYS = [
+{
+  title: "Day 1 - Home Row Foundations: F J D K S L A ;",
+  desc: "Find your home row. Index fingers rest on F and J (they have small bumps). Don't look down!",
+  hint: "Fingers: left pinky=A, ring=S, middle=D, index=F | right index=J, middle=K, ring=L, pinky=;. Thumbs on spacebar.",
+  drills: [
+    "f j f j f j f j",
+    "d k d k d k d k",
+    "s l s l s l s l",
+    "a ; a ; a ; a ;",
+    "fj dk sl a; fj dk sl a;",
+    "asdf jkl; asdf jkl;",
+    "ad as ds sa fa af",
+    "ja ka la ;a a; al ak aj",
+    "dad lad sad ask ad as",
+    "fall jal lad sad flask"
+  ]
+},
+{
+  title: "Day 2 - Home Row Words",
+  desc: "Now combine home row letters into real, simple words. Stay relaxed and steady.",
+  hint: "Keep wrists straight, fingers curved, return to ASDF JKL; after every key.",
+  drills: [
+    "a s d f j k l ;",
+    "ad as ask asks lass",
+    "fall fads salad",
+    "dads lads alas flask",
+    "all add ask fall",
+    "salads add a flask",
+    "ask dad; add salad",
+    "a lad asks a sad dad",
+    "all dads add salads",
+    "ask all lads; add a flask"
+  ]
+},
+{
+  title: "Day 3 - Adding G and H",
+  desc: "G is reached by the left index finger, H by the right index finger (both still near F and J).",
+  hint: "Left index F also covers G. Right index J also covers H. Stretch gently, return to home row.",
+  drills: [
+    "g h g h g h g h",
+    "fg jh fg jh fg jh",
+    "gas has half gash",
+    "flag glass shall",
+    "ask a lad for a flag",
+    "half a glass; a sash",
+    "had a flag; gas hall",
+    "alaska has all flags",
+    "dad has a glass flask",
+    "shall a lad ask for half a glass"
+  ]
+},
+{
+  title: "Day 4 - Top Row: E and I",
+  desc: "E is typed by the left middle finger, I by the right ring finger. Reach up and back to home row.",
+  hint: "Left middle D reaches up to E. Right ring K reaches up to I. Don't slide your whole hand.",
+  drills: [
+    "e i e i e i e i",
+    "de ki de ki de ki",
+    "side like idea",
+    "ride a sled; like ice",
+    "deal heal idle",
+    "a lake; a kite; a slide",
+    "i like a glass of ice",
+    "he asked his idea is real",
+    "she said his side is right",
+    "i shall like the lake; he likes a kite"
+  ]
+},
+{
+  title: "Day 5 - Top Row: R, U, T, Y",
+  desc: "R and T use the left index finger, U and Y use the right index finger. Keep returning to F and J.",
+  hint: "Index fingers do the most work: F covers R,F,V,T,G,B and J covers U,J,M,H,Y,N.",
+  drills: [
+    "r u t y r u t y",
+    "fr ju ft jy fr ju ft jy",
+    "true trust truly",
+    "the rate; a duty; her turn",
+    "turtle tries; true study",
+    "the rate is fair; trust her",
+    "you tried the test',",
+    "ride the truck; trust the fruit",
+    "the turtle is sure; her study is true",
+    "she tries the test; the rate is right"
+  ]
+},
+{
+  title: "Day 6 - Top Row: W, O, Q, P",
+  desc: "W uses left ring finger, O uses right ring finger. Q is left pinky, P is right pinky.",
+  hint: "Ring fingers: S -> W (left), L -> O (right). Pinkies: A -> Q (left), ; -> P (right). Light touches only.",
+  drills: [
+    "w o w o w o w o",
+    "so lo so lo so lo",
+    "q p q p q p q p",
+    "we two pop quote",
+    "the world is wide",
+    "two pots; a wood door",
+    "i hope to write a quote",
+    "she wrote a word; we used a tool",
+    "the world is full of quiet woods",
+    "we hope you wrote your quote properly"
+  ]
+},
+{
+  title: "Day 7 - Bottom Row: V, M, C, Comma",
+  desc: "V and C use the left index/middle fingers, M and , use the right index/middle fingers.",
+  hint: "Left index F -> V, left middle D -> C. Right index J -> M, right middle K -> , (comma). Curl down gently.",
+  drills: [
+    "v m v m c , c , v m v m",
+    "fv jm dc k, fv jm dc k,",
+    "move, come, save",
+    "i can move it, can't i?",
+    "we came, we saw, we moved",
+    "she can come, but he must move",
+    "give me your card, my friend",
+    "come here, give us the cream",
+    "move the car, save some time",
+    "we can come, move, or stay, my friend"
+  ]
+},
+{
+  title: "Day 8 - Bottom Row: X, Z, B, N, Dot",
+  desc: "Finish the bottom row: X (left ring), Z (left pinky), B (left index), N (right index), . (right ring).",
+  hint: "S -> X, A -> Z, F -> B (stretch down), J -> N, L -> . (period). These complete the full alphabet keyboard.",
+  drills: [
+    "x z b n . x z b n .",
+    "sx az fb jn l. sx az fb jn l.",
+    "zebra. exam. bend.",
+    "a zoo. a box. a band.",
+    "ben can fix the box.",
+    "zoe can bend the box.",
+    "the exam begins at noon.",
+    "a zebra ran past the barn.",
+    "ben and zoe fixed the box.",
+    "the exam is next; bring a pen and a box."
+  ]
+},
+{
+  title: "Day 9 - Capitals and Numbers",
+  desc: "Use the Shift key (opposite pinky) for capitals. Then practice the number row, top to bottom.",
+  hint: "Press Shift with the pinky on the opposite side of the letter. Numbers: same fingers as the row below them.",
+  drills: [
+    "The Cat Sat. The Dog Ran.",
+    "My Name Is Sam. I Live Here.",
+    "1 2 3 4 5 6 7 8 9 0",
+    "12 34 56 78 90 11 22",
+    "I have 2 cats and 3 dogs.",
+    "Room 101 is on Floor 2.",
+    "Call me at 9 or 10 today.",
+    "She bought 5 apples and 6 mangoes.",
+    "In 2024, we moved to a new city.",
+    "My ID number is 4521 and my room is B12."
+  ]
+},
+{
+  title: "Day 10 - Full Sentences (A to Z)",
+  desc: "Final challenge: real sentences using every letter, punctuation, and numbers together.",
+  hint: "Type smoothly and naturally. Don't stop for small mistakes - keep your rhythm.",
+  drills: [
+    "The quick brown fox jumps over the lazy dog.",
+    "Pack my box with five dozen liquid jugs.",
+    "She sells seashells by the seashore every day.",
+    "We must, by all means, finish this job before noon.",
+    "Jack's quiz on World Geography starts at 6 PM.",
+    "I have read 12 books and watched 5 movies this month.",
+    "Please bring your ID card, a pen, and 3 copies of the form.",
+    "My favorite quote is: 'Believe you can, and you're halfway there.'",
+    "Typing fast and accurately takes daily practice, patience, and focus.",
+    "Congratulations! You have completed all 10 days of the typing course."
+  ]
+}
+];
+
+/* =========================================================
+   KEYBOARD LAYOUT (for finger guidance highlighting)
+========================================================= */
+const KB_ROWS = [
+  [{k:'`'},{k:'1'},{k:'2'},{k:'3'},{k:'4'},{k:'5'},{k:'6'},{k:'7'},{k:'8'},{k:'9'},{k:'0'},{k:'-'},{k:'='}],
+  [{k:'q'},{k:'w'},{k:'e'},{k:'r'},{k:'t'},{k:'y'},{k:'u'},{k:'i'},{k:'o'},{k:'p'}],
+  [{k:'a'},{k:'s'},{k:'d'},{k:'f'},{k:'g'},{k:'h'},{k:'j'},{k:'k'},{k:'l'},{k:';'}],
+  [{k:'z'},{k:'x'},{k:'c'},{k:'v'},{k:'b'},{k:'n'},{k:'m'},{k:','},{k:'.'},{k:'/'}]
+];
+const HOME_KEYS = ['a','s','d','f','j','k','l',';'];
+
+function buildKeyboard(){
+  const kb = document.getElementById('keyboard');
+  kb.innerHTML = '';
+  KB_ROWS.forEach((row, idx) => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'kb-row';
+    if(idx===1){ // add Tab + leading space alignment via wider first key not needed; keep simple
+    }
+    row.forEach(({k}) => {
+      const el = document.createElement('div');
+      el.className = 'key';
+      el.dataset.key = k;
+      el.textContent = k;
+      if(HOME_KEYS.includes(k)) el.classList.add('home');
+      rowEl.appendChild(el);
+    });
+    kb.appendChild(rowEl);
+  });
+  // spacebar row
+  const spaceRow = document.createElement('div');
+  spaceRow.className = 'kb-row';
+  const space = document.createElement('div');
+  space.className = 'key widest';
+  space.dataset.key = ' ';
+  space.textContent = 'space';
+  spaceRow.appendChild(space);
+  kb.appendChild(spaceRow);
+}
+
+function highlightKey(ch){
+  document.querySelectorAll('.key.target').forEach(e=>e.classList.remove('target'));
+  if(!ch) return;
+  let lower = ch.toLowerCase();
+  if(ch === ' ') lower = ' ';
+  let needsShift = (ch !== lower) && ch.match(/[a-z]/i);
+  const punctShift = {'!':'1','@':'2','#':'3','$':'4','%':'5','^':'6','&':'7','*':'8','(':'9',')':'0','_':'-','+':'=',':':';','"':"'",'<':',','>':'.','?':'/','{':'[','}':']','|':'\\','~':'`'};
+  let target = lower;
+  if(punctShift[ch]){ target = punctShift[ch]; needsShift = true; }
+  const el = document.querySelector('.key[data-key="'+CSS.escape(target)+'"]');
+  if(el) el.classList.add('target');
+}
+
+/* =========================================================
+   STATE
+========================================================= */
+let state = {
+  day: 0,
+  drill: 0,
+  rep: 1,
+  text: '',
+  pos: 0,
+  errors: 0,
+  totalTyped: 0,
+  startTime: null,
+  finished: false
+};
+const REP_TARGET = 5;
+
+const STORAGE_KEY = 'typeeasy_progress_v1';
+
+function loadProgress(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return {completedDays:[]};
+}
+function saveProgress(p){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); }catch(e){}
+}
+let progress = loadProgress();
+
+/* =========================================================
+   UI BUILD
+========================================================= */
+const dayBar = document.getElementById('dayBar');
+const lessonTitle = document.getElementById('lessonTitle');
+const lessonDesc = document.getElementById('lessonDesc');
+const textDisplay = document.getElementById('textDisplay');
+const hiddenInput = document.getElementById('hiddenInput');
+const msgBox = document.getElementById('msgBox');
+const fingerHint = document.getElementById('fingerHint');
+const statWpm = document.getElementById('statWpm');
+const statAcc = document.getElementById('statAcc');
+const statProg = document.getElementById('statProg');
+const statErr = document.getElementById('statErr');
+const statRep = document.getElementById('statRep');
+
+function buildDayBar(){
+  dayBar.innerHTML = '';
+  DAYS.forEach((d, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'day-btn';
+    btn.textContent = 'Day ' + (i+1);
+    if(i === state.day) btn.classList.add('active');
+    if(progress.completedDays.includes(i)) btn.classList.add('done');
+    btn.addEventListener('click', () => {
+      state.day = i;
+      state.drill = 0;
+      loadDrill();
+      buildDayBar();
+    });
+    dayBar.appendChild(btn);
+  });
+}
+
+function loadDrill(resetRep){
+  if(resetRep === undefined) resetRep = true;
+  if(resetRep) state.rep = 1;
+  const day = DAYS[state.day];
+  const drillText = day.drills[state.drill];
+  lessonTitle.textContent = day.title + '  (' + (state.drill+1) + '/' + day.drills.length + ')';
+  lessonDesc.textContent = day.desc;
+  fingerHint.textContent = day.hint;
+
+  state.text = drillText;
+  state.pos = 0;
+  state.errors = 0;
+  state.totalTyped = 0;
+  state.startTime = null;
+  state.finished = false;
+
+  renderText();
+  updateStats();
+  statRep.textContent = state.rep + '/' + REP_TARGET;
+  msgBox.className = 'msg info';
+  if(state.rep > 1){
+    msgBox.textContent = 'Repeat ' + state.rep + ' of ' + REP_TARGET + ' - type it again to build muscle memory!';
+  } else {
+    msgBox.textContent = 'Tap the box and start typing this drill. You will repeat it ' + REP_TARGET + ' times.';
+  }
+  hiddenInput.value = '';
+  highlightKey(state.text[0]);
+}
+
+function renderText(){
+  let html = '';
+  for(let i=0;i<state.text.length;i++){
+    const ch = state.text[i];
+    let cls = 'pending';
+    if(i < state.pos) cls = 'correct';
+    if(i === state.pos) cls = 'current';
+    const display = ch === ' ' ? '&nbsp;' : escapeHtml(ch);
+    html += '<span class="char '+cls+'" data-i="'+i+'">'+display+'</span>';
+  }
+  textDisplay.innerHTML = html;
+}
+
+function markChar(i, status){
+  const el = textDisplay.querySelector('.char[data-i="'+i+'"]');
+  if(el){
+    el.classList.remove('correct','incorrect','current','pending');
+    el.classList.add(status);
+  }
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function updateStats(){
+  statProg.textContent = state.pos + '/' + state.text.length;
+  statErr.textContent = state.errors;
+  statRep.textContent = state.rep + '/' + REP_TARGET;
+  let acc = state.totalTyped === 0 ? 100 : Math.max(0, Math.round(((state.totalTyped - state.errors) / state.totalTyped) * 100));
+  statAcc.textContent = acc + '%';
+  if(state.startTime){
+    const minutes = (Date.now() - state.startTime) / 60000;
+    const words = state.pos / 5;
+    const wpm = minutes > 0 ? Math.round(words / minutes) : 0;
+    statWpm.textContent = wpm;
+  } else {
+    statWpm.textContent = 0;
+  }
+}
+
+/* =========================================================
+   INPUT HANDLING (works for physical keyboard + mobile)
+========================================================= */
+hiddenInput.addEventListener('input', (e) => {
+  if(state.finished) return;
+  const val = hiddenInput.value;
+  if(val.length === 0) return;
+  // take last char typed
+  const typed = val[val.length-1];
+  hiddenInput.value = '';
+  processChar(typed);
+});
+
+// Support backspace via keydown (input event on empty doesn't fire reliably)
+hiddenInput.addEventListener('keydown', (e) => {
+  if(e.key === 'Backspace'){
+    e.preventDefault();
+    if(state.pos > 0){
+      state.pos--;
+      markChar(state.pos, 'current');
+      // unmark next char if any
+      if(state.pos+1 < state.text.length){
+        const el = textDisplay.querySelector('.char[data-i="'+(state.pos+1)+'"]');
+        if(el){ el.classList.remove('current'); el.classList.add('pending'); }
+      }
+      updateStats();
+      highlightKey(state.text[state.pos]);
+    }
+  }
+});
+
+function processChar(typed){
+  if(!state.startTime) state.startTime = Date.now();
+  const expected = state.text[state.pos];
+  state.totalTyped++;
+
+  if(typed === expected){
+    markChar(state.pos, 'correct');
+  } else {
+    markChar(state.pos, 'incorrect');
+    state.errors++;
+  }
+
+  state.pos++;
+
+  if(state.pos < state.text.length){
+    markChar(state.pos, 'current');
+    highlightKey(state.text[state.pos]);
+  } else {
+    finishDrill();
+  }
+  updateStats();
+}
+
+function finishDrill(){
+  state.finished = true;
+  highlightKey(null);
+  const acc = state.totalTyped === 0 ? 100 : Math.max(0, Math.round(((state.totalTyped - state.errors) / state.totalTyped) * 100));
+
+  if(state.rep < REP_TARGET){
+    msgBox.className = 'msg success';
+    msgBox.textContent = 'Nice! (' + state.rep + '/' + REP_TARGET + ') Accuracy ' + acc + '%. Get ready... repeating for stronger memory!';
+    state.rep++;
+    setTimeout(() => { loadDrill(false); hiddenInput.focus(); }, 1200);
+    return;
+  }
+
+  msgBox.className = 'msg success';
+  msgBox.textContent = 'Great! All ' + REP_TARGET + ' repeats done. Accuracy ' + acc + '%. Press "Next Drill" to continue.';
+
+  const day = DAYS[state.day];
+  if(state.drill === day.drills.length - 1){
+    if(!progress.completedDays.includes(state.day)){
+      progress.completedDays.push(state.day);
+      saveProgress(progress);
+      buildDayBar();
+    }
+    msgBox.textContent += ' Day ' + (state.day+1) + ' completed!';
+  }
+}
+
+/* =========================================================
+   CONTROLS
+========================================================= */
+document.getElementById('restartBtn').addEventListener('click', () => {
+  loadDrill();
+  hiddenInput.focus();
+});
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  const day = DAYS[state.day];
+  if(state.drill < day.drills.length - 1){
+    state.drill++;
+  } else if(state.day < DAYS.length - 1){
+    state.day++;
+    state.drill = 0;
+    buildDayBar();
+  } else {
+    msgBox.className = 'msg success';
+    msgBox.textContent = 'You have finished all 10 days! Feel free to revisit any day for more practice.';
+    return;
+  }
+  loadDrill();
+  hiddenInput.focus();
+});
+
+document.getElementById('prevBtn').addEventListener('click', () => {
+  if(state.drill > 0){
+    state.drill--;
+  } else if(state.day > 0){
+    state.day--;
+    state.drill = DAYS[state.day].drills.length - 1;
+    buildDayBar();
+  }
+  loadDrill();
+  hiddenInput.focus();
+});
+
+textDisplay.addEventListener('click', () => hiddenInput.focus());
+document.querySelector('.panel').addEventListener('click', (e) => {
+  if(e.target.tagName !== 'BUTTON') hiddenInput.focus();
+});
+
+/* =========================================================
+   INIT
+========================================================= */
+buildKeyboard();
+buildDayBar();
+loadDrill();
+
+// Keep keyboard focused on mobile when tapping anywhere in main area
+window.addEventListener('load', () => {
+  setTimeout(() => hiddenInput.focus(), 300);
+});
+</script>
+</body>
+</html>
